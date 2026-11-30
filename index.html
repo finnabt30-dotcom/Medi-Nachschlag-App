@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<title>RTW-Nachschlag</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RTW-Nachschlag">
+<style>
+:root{
+  --bg:#f4f5f7;--card:#fff;--text:#14181f;--muted:#5a6575;--line:#d8dce3;
+  --accent:#c8102e;--accent-t:#fff;--warn-bg:#fff3cd;--warn-t:#5c4400;--warn-line:#e6c75a;
+  --ok-bg:#dff3e4;--ok-t:#14532d;--ci-bg:#fde8ea;--ci-t:#7a0b1c;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0b0f14;--card:#151b23;--text:#eef1f5;--muted:#9aa6b6;--line:#2a3442;
+  --accent:#e5384f;--accent-t:#fff;--warn-bg:#3a2f0b;--warn-t:#ffe08a;--warn-line:#7a6320;
+  --ok-bg:#12351f;--ok-t:#9be3b2;--ci-bg:#3a1219;--ci-t:#ffb3bd;
+}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--line)}
+.top{display:flex;gap:8px;align-items:center}
+h1{font-size:18px;margin:0 0 8px;letter-spacing:.2px}
+h1 span{color:var(--accent)}
+input,textarea,select{width:100%;font:inherit;color:var(--text);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px}
+input:focus,textarea:focus{outline:none;border-color:var(--accent)}
+#q{font-size:19px}
+button{font:inherit;color:var(--text);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-t);font-weight:700}
+button.small{min-height:40px;padding:8px 12px;font-size:15px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border-radius:999px;padding:8px 14px;min-height:40px;font-size:15px}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-t);font-weight:700}
+main{padding:12px;max-width:760px;margin:0 auto}
+.banner{background:var(--warn-bg);color:var(--warn-t);border:1px solid var(--warn-line);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;margin-bottom:8px;padding:14px;border-radius:14px;background:var(--card);border:2px solid var(--line)}
+.item .n{font-weight:700;font-size:18px}
+.item .s{color:var(--muted);font-size:14px}
+.badge{flex:0 0 auto;font-size:12px;font-weight:700;border-radius:8px;padding:3px 8px}
+.b-ok{background:var(--ok-bg);color:var(--ok-t)}
+.b-warn{background:var(--warn-bg);color:var(--warn-t);border:1px solid var(--warn-line)}
+.empty{color:var(--muted);text-align:center;padding:30px 10px}
+.sec{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.sec h3{margin:0 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+.sec .t{white-space:pre-wrap;font-size:18px}
+.sec.ci{background:var(--ci-bg);border-color:var(--ci-t)}
+.sec.ci h3{color:var(--ci-t)}
+.sec.ci .t{color:var(--ci-t);font-weight:600}
+.meta{font-size:13px;color:var(--muted);margin:10px 2px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 auto}
+.calc .res{font-size:22px;font-weight:800;margin-top:8px}
+.calc .note{font-size:13px;color:var(--muted)}
+.calc .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+.back{margin-bottom:6px}
+dialog{border:none;border-radius:16px;padding:16px;background:var(--bg);color:var(--text);width:min(680px,95vw);max-height:92vh}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+textarea{min-height:84px;resize:vertical}
+.hide{display:none!important}
+.foot{font-size:12px;color:var(--muted);text-align:center;margin:24px 8px 12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1 style="flex:1">RTW<span>·</span>Nachschlag</h1>
+    <button class="small" id="btnMenu" aria-label="Menü">⋯ Daten</button>
+  </div>
+  <input id="q" type="search" placeholder="Medikament, Indikation, Handelsname …" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+  <div class="chips" id="chips"></div>
+</header>
+
+<main id="view"></main>
+<div class="foot">Gedächtnisstütze, kein Ersatz für SOP, ärztliche Anweisung oder Fachinformation. Im Zweifel: Notarzt / ÄLRD / Leitstelle.</div>
+
+<dialog id="dlgEdit"></dialog>
+<dialog id="dlgMenu"></dialog>
+
+<script>
+"use strict";
+const KEY="rtw-nachschlag-v1";
+const GROUPS=["Reanimation","Kardio","Atemwege","Neuro / Analgesie","Sonstiges"];
+
+/* ---- STARTDATEN: ALLE UNGEPRÜFT. Vor Einsatz gegen eure SOP / Fachinfo abgleichen und anpassen. ---- */
+const SEED=[
+{id:"adrenalin-rea",name:"Adrenalin (Reanimation)",group:"Reanimation",brands:"Suprarenin",
+ indication:"Herz-Kreislauf-Stillstand (nicht schockbar: sofort; schockbar: nach 3. Schock)",
+ adult:"1 mg i.v./i.o. alle 3–5 min",child:"0,01 mg/kg i.v./i.o. (max. 1 mg) alle 3–5 min",
+ route:"i.v. / i.o.",ci:"Keine absoluten Kontraindikationen im Kreislaufstillstand.",
+ notes:"Verdünnung/Konzentration gemäß eigener SOP eintragen und prüfen.",
+ perKg:{dose:0.01,unit:"mg",max:1,label:"Kind Reanimation"},
+ source:"",verified:false,updated:""},
+{id:"adrenalin-ana",name:"Adrenalin (Anaphylaxie, i.m.)",group:"Sonstiges",brands:"Fastjekt, Jext, Suprarenin",
+ indication:"Anaphylaxie mit Kreislauf-/Atemwegsbeteiligung",
+ adult:"0,5 mg i.m. (Oberschenkel außen), ggf. nach 5 min wiederholen",
+ child:">12 J: 0,5 mg · 6–12 J: 0,3 mg · <6 J: 0,15 mg i.m.",
+ route:"i.m.",ci:"Bei Anaphylaxie keine absoluten Kontraindikationen. Vorsicht: KHK, Tachyarrhythmie, Hypertonie.",
+ notes:"Dosisstufen nach Alter, nicht nach Gewicht. Verifizieren!",
+ source:"",verified:false,updated:""},
+{id:"amiodaron",name:"Amiodaron",group:"Reanimation",brands:"Cordarex",
+ indication:"Schockrefraktäres Kammerflimmern / pulslose VT",
+ adult:"300 mg i.v./i.o. nach dem 3. Schock; 150 mg nach dem 5. Schock",
+ child:"5 mg/kg i.v./i.o. nach dem 3. Schock",
+ route:"i.v. / i.o.",ci:"Außerhalb der Reanimation: Bradykardie, AV-Block II°/III°, Sinusknotensyndrom, Schilddrüsenerkrankung, Jod-Überempfindlichkeit, QT-Verlängerung.",
+ notes:"Nur in Glucose 5 % verdünnen (nicht NaCl). Venenreizend.",
+ perKg:{dose:5,unit:"mg",max:300,label:"Kind Reanimation"},
+ source:"",verified:false,updated:""},
+{id:"atropin",name:"Atropin",group:"Kardio",brands:"Atropinsulfat",
+ indication:"Symptomatische Bradykardie",
+ adult:"0,5 mg i.v., Wiederholung alle 3–5 min, max. 3 mg",
+ child:"0,02 mg/kg i.v. (min. 0,1 mg, max. 0,5 mg Einzeldosis)",
+ route:"i.v. / i.o.",ci:"Relativ: Engwinkelglaukom, Tachykardie, Prostatahyperplasie mit Restharn, mechanische Magen-Darm-Stenose. Bei vitaler Indikation Nutzen abwägen.",
+ notes:"Dosis <0,1 mg kann paradoxe Bradykardie auslösen.",
+ perKg:{dose:0.02,unit:"mg",min:0.1,max:0.5,label:"Kind Bradykardie"},
+ source:"",verified:false,updated:""},
+{id:"naloxon",name:"Naloxon",group:"Neuro / Analgesie",brands:"Naloxon-ratiopharm, Nyxoid",
+ indication:"Opioid-Intoxikation mit Atemdepression",
+ adult:"0,4 mg i.v. fraktioniert (z. B. 0,1–0,2 mg Schritte) bis ausreichende Spontanatmung; alternativ i.m./i.n.",
+ child:"0,01 mg/kg i.v.",
+ route:"i.v. / i.m. / i.n.",ci:"Keine absoluten bei vitaler Indikation. Cave: Entzugssymptomatik, Wirkdauer kürzer als viele Opioide → Re-Narkotisierung, Überwachung.",
+ notes:"Ziel: Atmung, nicht Wachheit.",
+ perKg:{dose:0.01,unit:"mg",max:0.4,label:"Kind"},
+ source:"",verified:false,updated:""},
+{id:"salbutamol",name:"Salbutamol",group:"Atemwege",brands:"Sultanol, Ventolin",
+ indication:"Akuter Asthmaanfall, Bronchospasmus, COPD-Exazerbation",
+ adult:"2,5 mg vernebelt, Wiederholung nach Klinik",child:"2,5 mg vernebelt (bei kleinen Kindern ggf. 1,25 mg) – nach SOP",
+ route:"inhalativ (Vernebler)",ci:"Relativ: Tachyarrhythmie, hypertrophe obstruktive Kardiomyopathie, Hyperthyreose, unbehandelte Hypokaliämie.",
+ notes:"Sauerstoff als Treibgas, 6–8 l/min.",
+ source:"",verified:false,updated:""},
+{id:"nitro",name:"Glyceroltrinitrat (Nitro)",group:"Kardio",brands:"Nitrolingual",
+ indication:"Akutes Koronarsyndrom (Angina pectoris), akute Linksherzinsuffizienz / Lungenödem",
+ adult:"0,4–0,8 mg s.l. (1–2 Hübe), Wdh. nach Klinik",child:"nicht vorgesehen",
+ route:"sublingual",ci:"Systolischer RR <100 mmHg (SOP-Grenze prüfen), PDE-5-Hemmer in den letzten 24–48 h, RV-Infarkt, hochgradige Aortenstenose, Hypovolämie.",
+ notes:"RR-Kontrolle vor und nach Gabe, Patient liegend/sitzend.",
+ source:"",verified:false,updated:""}
+];
+
+/* ---- State ---- */
+let DATA=load();
+let filter="Alle",query="",openId=null;
+
+function load(){
+  try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(Array.isArray(d))return d}}catch(e){}
+  return JSON.parse(JSON.stringify(SEED));
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DATA))}catch(e){alert("Speichern nicht möglich (Browser blockiert Speicher). Bitte Daten exportieren.")}}
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ß/g,"ss");
+
+function matches(d){
+  if(filter!=="Alle"&&d.group!==filter)return false;
+  if(!query)return true;
+  const hay=norm([d.name,d.brands,d.indication,d.group,d.notes].join(" "));
+  return norm(query).split(/\s+/).every(t=>hay.includes(t));
+}
+function badge(d){return d.verified?'<span class="badge b-ok">geprüft</span>':'<span class="badge b-warn">UNGEPRÜFT</span>'}
+
+function renderChips(){
+  const all=["Alle",...GROUPS];
+  $("#chips").innerHTML=all.map(g=>`<button class="chip ${g===filter?"on":""}" data-g="${esc(g)}">${esc(g)}</button>`).join("");
+}
+function renderList(){
+  openId=null;
+  const list=DATA.filter(matches).sort((a,b)=>a.name.localeCompare(b.name,"de"));
+  const unv=DATA.filter(d=>!d.verified).length;
+  let h="";
+  if(unv)h+=`<div class="banner"><b>${unv} von ${DATA.length} Einträgen sind nicht gegen eure SOP geprüft.</b> Startdaten dienen nur als Gerüst. Vor dem Einsatz prüfen, anpassen und mit Quelle als „geprüft“ markieren.</div>`;
+  h+=list.length?list.map(d=>`<button class="item" data-id="${esc(d.id)}"><div><div class="n">${esc(d.name)}</div><div class="s">${esc(d.group)} · ${esc(d.indication).slice(0,70)}${d.indication.length>70?"…":""}</div></div>${badge(d)}</button>`).join(""):'<div class="empty">Nichts gefunden.</div>';
+  $("#view").innerHTML=h;
+}
+function sec(title,txt,cls){
+  if(!txt)return"";
+  return `<div class="sec ${cls||""}"><h3>${esc(title)}</h3><div class="t">${esc(txt)}</div></div>`;
+}
+function renderDetail(id){
+  const d=DATA.find(x=>x.id===id);if(!d)return renderList();
+  openId=id;
+  let h=`<button class="back" data-act="back">← Zurück zur Liste</button>
+  <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><h2 style="margin:6px 0">${esc(d.name)}</h2>${badge(d)}</div>
+  <div class="meta">${esc(d.group)}${d.brands?" · "+esc(d.brands):""}${d.route?" · "+esc(d.route):""}</div>`;
+  if(!d.verified)h+=`<div class="banner"><b>Ungeprüfter Eintrag.</b> Nicht als alleinige Grundlage verwenden. Mit SOP abgleichen.</div>`;
+  h+=sec("Indikation",d.indication)+sec("Dosierung Erwachsene",d.adult)+sec("Dosierung Kinder",d.child)+sec("Kontraindikationen / Cave",d.ci,"ci")+sec("Hinweise",d.notes);
+  if(d.perKg)h+=`<div class="sec calc"><h3>Gewichtsrechner · ${esc(d.perKg.label||"")}</h3>
+    <div class="grid"><div><label for="kg">Gewicht (kg)</label><input id="kg" type="number" inputmode="decimal" min="0" step="0.1"></div>
+    <div><label for="conc">Konzentration (${esc(d.perKg.unit)}/ml), optional</label><input id="conc" type="number" inputmode="decimal" min="0" step="any"></div></div>
+    <div class="res" id="calcRes">–</div>
+    <div class="note">Rechnung: ${d.perKg.dose} ${esc(d.perKg.unit)}/kg${d.perKg.min?`, min. ${d.perKg.min}`:""}${d.perKg.max?`, max. ${d.perKg.max}`:""} ${esc(d.perKg.unit)}. Ergebnis immer plausibilisieren (Vier-Augen-Prinzip).</div></div>`;
+  h+=`<div class="meta">Quelle: ${esc(d.source||"–")} · Stand: ${esc(d.updated||"–")}</div>
+  <div class="row"><button data-act="edit" data-id="${esc(d.id)}">Bearbeiten</button></div>`;
+  $("#view").innerHTML=h;
+  window.scrollTo(0,0);
+  if(d.perKg){
+    const upd=()=>{
+      const kg=parseFloat($("#kg").value.replace(",","."));const conc=parseFloat(($("#conc").value||"").replace(",","."));
+      const out=$("#calcRes");
+      if(!(kg>0)){out.textContent="–";return}
+      if(kg>150){out.textContent="Gewicht unplausibel";return}
+      let dose=kg*d.perKg.dose,note="";
+      if(d.perKg.min&&dose<d.perKg.min){dose=d.perKg.min;note=" (Minimum)"}
+      if(d.perKg.max&&dose>d.perKg.max){dose=d.perKg.max;note=" (Maximum)"}
+      const r=v=>(Math.round(v*1000)/1000).toString().replace(".",",");
+      let t=`${r(dose)} ${d.perKg.unit}${note}`;
+      if(conc>0)t+=` = ${r(dose/conc)} ml`;
+      out.textContent=t;
+    };
+    $("#kg").addEventListener("input",upd);$("#conc").addEventListener("input",upd);
+  }
+}
+
+/* ---- Edit ---- */
+function fld(id,label,val,rows){
+  return `<label for="f_${id}">${label}</label>`+(rows?`<textarea id="f_${id}" rows="${rows}">${esc(val)}</textarea>`:`<input id="f_${id}" value="${esc(val)}">`);
+}
+function openEdit(id){
+  const d=id?DATA.find(x=>x.id===id):{id:"",name:"",group:GROUPS[0],brands:"",indication:"",adult:"",child:"",route:"",ci:"",notes:"",source:"",verified:false,updated:""};
+  const dlg=$("#dlgEdit");
+  dlg.innerHTML=`<h2 style="margin-top:0">${id?"Eintrag bearbeiten":"Neuer Eintrag"}</h2>
+  ${fld("name","Name (Wirkstoff)",d.name)}
+  <label for="f_group">Gruppe</label><select id="f_group">${GROUPS.map(g=>`<option ${g===d.group?"selected":""}>${esc(g)}</option>`).join("")}</select>
+  ${fld("brands","Handelsnamen",d.brands)}${fld("route","Applikation",d.route)}
+  ${fld("indication","Indikation",d.indication,2)}${fld("adult","Dosierung Erwachsene",d.adult,3)}${fld("child","Dosierung Kinder",d.child,3)}
+  ${fld("ci","Kontraindikationen / Cave",d.ci,3)}${fld("notes","Hinweise",d.notes,2)}
+  ${fld("source","Quelle (z. B. SOP-Name, Version)",d.source)}${fld("updated","Stand (z. B. 11/2026)",d.updated)}
+  <label style="display:flex;gap:10px;align-items:center;font-size:16px;color:var(--text)"><input type="checkbox" id="f_verified" style="width:24px;height:24px" ${d.verified?"checked":""}> Gegen Quelle geprüft</label>
+  <div class="row" style="margin-top:14px">
+    <button class="primary" id="saveBtn">Speichern</button><button id="cancelBtn">Abbrechen</button>
+    ${id?'<button id="delBtn" style="color:var(--ci-t)">Löschen</button>':""}
+  </div>`;
+  dlg.showModal();
+  $("#cancelBtn").onclick=()=>dlg.close();
+  if(id)$("#delBtn").onclick=()=>{if(confirm("Eintrag wirklich löschen?")){DATA=DATA.filter(x=>x.id!==id);save();dlg.close();renderList()}};
+  $("#saveBtn").onclick=()=>{
+    const g=k=>$("#f_"+k).value.trim();
+    if(!g("name")){alert("Name fehlt.");return}
+    const verified=$("#f_verified").checked;
+    if(verified&&!g("source")){alert("„Geprüft“ nur mit Quellenangabe.");return}
+    const nd=Object.assign({},d,{name:g("name"),group:$("#f_group").value,brands:g("brands"),route:g("route"),indication:g("indication"),adult:g("adult"),child:g("child"),ci:g("ci"),notes:g("notes"),source:g("source"),updated:g("updated"),verified});
+    if(id){DATA=DATA.map(x=>x.id===id?nd:x)}
+    else{nd.id="u"+Date.now();DATA.push(nd)}
+    save();dlg.close();id?renderDetail(nd.id):renderList();
+  };
+}
+
+/* ---- Daten-Menü ---- */
+function openMenu(){
+  const dlg=$("#dlgMenu");
+  dlg.innerHTML=`<h2 style="margin-top:0">Daten</h2>
+  <div class="row" style="flex-direction:column">
+    <button class="primary" id="mNew">+ Neuer Eintrag</button>
+    <button id="mExp">Exportieren (JSON-Datei)</button>
+    <button id="mImp">Importieren (JSON-Datei)</button>
+    <button id="mReset" style="color:var(--ci-t)">Auf Startdaten zurücksetzen</button>
+    <button id="mClose">Schließen</button>
+  </div>
+  <input type="file" id="file" accept="application/json,.json" class="hide">
+  <p class="meta">Tipp: Pflege die Daten einmal am Rechner/Handy, exportiere sie und importiere sie auf allen Geräten, damit alle denselben Stand haben.</p>`;
+  dlg.showModal();
+  $("#mClose").onclick=()=>dlg.close();
+  $("#mNew").onclick=()=>{dlg.close();openEdit(null)};
+  $("#mExp").onclick=()=>{
+    const b=new Blob([JSON.stringify(DATA,null,2)],{type:"application/json"});
+    const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="rtw-nachschlag-daten.json";a.click();
+  };
+  $("#mImp").onclick=()=>$("#file").click();
+  $("#file").onchange=e=>{
+    const f=e.target.files[0];if(!f)return;
+    f.text().then(t=>{
+      const d=JSON.parse(t);
+      if(!Array.isArray(d)||!d.every(x=>x&&typeof x.name==="string"&&typeof x.id==="string"))throw 0;
+      if(!confirm(`${d.length} Einträge importieren? Bestehende Daten werden ersetzt.`))return;
+      DATA=d.map(x=>Object.assign({group:GROUPS[0],brands:"",indication:"",adult:"",child:"",route:"",ci:"",notes:"",source:"",updated:"",verified:false},x));
+      save();dlg.close();renderList();
+    }).catch(()=>alert("Datei ungültig."));
+  };
+  $("#mReset").onclick=()=>{if(confirm("Alle eigenen Änderungen verwerfen und Startdaten laden?")){DATA=JSON.parse(JSON.stringify(SEED));save();dlg.close();renderList()}};
+}
+
+/* ---- Events ---- */
+$("#q").addEventListener("input",e=>{query=e.target.value;renderList()});
+$("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;filter=b.dataset.g;renderChips();renderList()});
+$("#view").addEventListener("click",e=>{
+  const it=e.target.closest(".item");if(it)return renderDetail(it.dataset.id);
+  const a=e.target.closest("[data-act]");if(!a)return;
+  if(a.dataset.act==="back")renderList();
+  if(a.dataset.act==="edit")openEdit(a.dataset.id);
+});
+$("#btnMenu").addEventListener("click",openMenu);
+renderChips();renderList();
+if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+</script>
+</body>
+</html>
