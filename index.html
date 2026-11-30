@@ -231,6 +231,16 @@ function openEdit(id){
   ${fld("brands","Handelsnamen",d.brands)}${fld("route","Applikation",d.route)}
   ${fld("indication","Indikation",d.indication,2)}${fld("adult","Dosierung Erwachsene",d.adult,3)}${fld("child","Dosierung Kinder",d.child,3)}
   ${fld("ci","Kontraindikationen / Cave",d.ci,3)}${fld("notes","Hinweise",d.notes,2)}
+  <div class="sec" style="margin-top:14px"><h3>Kinder-Dosisrechner (optional)</h3>
+    <div class="note" style="font-size:13px;color:var(--muted)">Leer lassen = kein Rechner. Nur Dosis pro kg ausfüllen, Rest ist optional.</div>
+    <div class="grid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div>${fld("pk_dose","Dosis pro kg",d.perKg?d.perKg.dose:"")}</div>
+      <div>${fld("pk_unit","Einheit (mg, µg, ml …)",d.perKg?d.perKg.unit:"mg")}</div>
+      <div>${fld("pk_min","Minimaldosis (gesamt)",d.perKg&&d.perKg.min?d.perKg.min:"")}</div>
+      <div>${fld("pk_max","Maximaldosis (gesamt)",d.perKg&&d.perKg.max?d.perKg.max:"")}</div>
+    </div>
+    ${fld("pk_label","Bezeichnung (z. B. „Kind Krampfanfall“)",d.perKg?d.perKg.label||"":"")}
+  </div>
   ${fld("source","Quelle (z. B. SOP-Name, Version)",d.source)}${fld("updated","Stand (z. B. 11/2026)",d.updated)}
   <label style="display:flex;gap:10px;align-items:center;font-size:16px;color:var(--text)"><input type="checkbox" id="f_verified" style="width:24px;height:24px" ${d.verified?"checked":""}> Gegen Quelle geprüft</label>
   <div class="row" style="margin-top:14px">
@@ -245,7 +255,19 @@ function openEdit(id){
     if(!g("name")){alert("Name fehlt.");return}
     const verified=$("#f_verified").checked;
     if(verified&&!g("source")){alert("„Geprüft“ nur mit Quellenangabe.");return}
-    const nd=Object.assign({},d,{name:g("name"),group:$("#f_group").value,brands:g("brands"),route:g("route"),indication:g("indication"),adult:g("adult"),child:g("child"),ci:g("ci"),notes:g("notes"),source:g("source"),updated:g("updated"),verified});
+    const num=k=>{const v=parseFloat(g(k).replace(",","."));return v>0?v:null};
+    let perKg=null;
+    if(g("pk_dose")){
+      const dose=num("pk_dose");
+      if(!dose){alert("Dosis pro kg muss eine Zahl größer 0 sein.");return}
+      if(!g("pk_unit")){alert("Einheit für den Rechner fehlt.");return}
+      if(g("pk_min")&&!num("pk_min")||g("pk_max")&&!num("pk_max")){alert("Min./Max. müssen Zahlen größer 0 sein (oder leer).");return}
+      if(num("pk_min")&&num("pk_max")&&num("pk_min")>num("pk_max")){alert("Minimaldosis ist größer als Maximaldosis.");return}
+      perKg={dose,unit:g("pk_unit"),label:g("pk_label")};
+      if(num("pk_min"))perKg.min=num("pk_min");
+      if(num("pk_max"))perKg.max=num("pk_max");
+    }
+    const nd=Object.assign({},d,{perKg:perKg||undefined,name:g("name"),group:$("#f_group").value,brands:g("brands"),route:g("route"),indication:g("indication"),adult:g("adult"),child:g("child"),ci:g("ci"),notes:g("notes"),source:g("source"),updated:g("updated"),verified});
     if(id){DATA=DATA.map(x=>x.id===id?nd:x)}
     else{nd.id="u"+Date.now();DATA.push(nd)}
     save();dlg.close();id?renderDetail(nd.id):renderList();

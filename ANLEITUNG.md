@@ -22,5 +22,5 @@
   Über Menü **Daten → Exportieren / Importieren** bekommst du denselben Stand auf mehrere Geräte.
 - Browser-Daten löschen = Änderungen weg. Vorher exportieren.
 - **Neue Fassung der App einspielen:** Datei im Repo ersetzen und in `sw.js` die Versionsnummer erhöhen
-  (`rtw-nachschlag-v1` → `v2`). Beim nächsten Öffnen mit Netz holt sich das Gerät die neue Fassung.
+  (`rtw-nachschlag-v2` → `v3`). Beim nächsten Öffnen mit Netz holt sich das Gerät die neue Fassung.
 - Prüfe vor dem Einsatz alle Einträge gegen eure SOP (alle Startdaten sind „UNGEPRÜFT“).
