@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<title>RTW-Nachschlag</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RTW-Nachschlag">
+<style>
+:root{
+  --bg:#f4f5f7;--card:#fff;--text:#14181f;--muted:#5a6575;--line:#d8dce3;
+  --accent:#c8102e;--accent-t:#fff;--warn-bg:#fff3cd;--warn-t:#5c4400;--warn-line:#e6c75a;
+  --ok-bg:#dff3e4;--ok-t:#14532d;--ci-bg:#fde8ea;--ci-t:#7a0b1c;--dose-bg:#e3f1fb;--dose-line:#7fb3dc;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0b0f14;--card:#151b23;--text:#eef1f5;--muted:#9aa6b6;--line:#2a3442;
+  --accent:#e5384f;--accent-t:#fff;--warn-bg:#3a2f0b;--warn-t:#ffe08a;--warn-line:#7a6320;
+  --ok-bg:#12351f;--ok-t:#9be3b2;--ci-bg:#3a1219;--ci-t:#ffb3bd;--dose-bg:#10283a;--dose-line:#2f6a99;
+}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--line)}
+.top{display:flex;gap:8px;align-items:center}
+h1{font-size:18px;margin:0 0 8px;letter-spacing:.2px}
+h1 span{color:var(--accent)}
+input,textarea,select{width:100%;font:inherit;color:var(--text);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px}
+input:focus,textarea:focus{outline:none;border-color:var(--accent)}
+#q{font-size:19px}
+button{font:inherit;color:var(--text);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-t);font-weight:700}
+button.small{min-height:40px;padding:8px 12px;font-size:15px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border-radius:999px;padding:8px 14px;min-height:40px;font-size:15px}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-t);font-weight:700}
+main{padding:12px;max-width:760px;margin:0 auto}
+.banner{background:var(--warn-bg);color:var(--warn-t);border:1px solid var(--warn-line);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;margin-bottom:8px;padding:14px;border-radius:14px;background:var(--card);border:2px solid var(--line)}
+.item .n{font-weight:700;font-size:18px}
+.item .s{color:var(--muted);font-size:14px}
+.badge{flex:0 0 auto;font-size:12px;font-weight:700;border-radius:8px;padding:3px 8px}
+.b-ok{background:var(--ok-bg);color:var(--ok-t)}
+.b-warn{background:var(--warn-bg);color:var(--warn-t);border:1px solid var(--warn-line)}
+.empty{color:var(--muted);text-align:center;padding:30px 10px}
+.sec{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.sec h3{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+.sec .t{font-size:18px}
+.sec .t p{margin:4px 0}
+.sec .t ul{margin:4px 0;padding-left:1.25em}
+.sec .t li{margin:5px 0}
+.sec .t .sub{font-weight:700;margin:10px 0 2px}
+.sec .t .sub:first-child{margin-top:0}
+.sec .t .arr{margin:3px 0 3px 1.3em}
+.sec.ci{background:var(--ci-bg);border-color:var(--ci-t)}
+.sec.ci h3,.sec.ci .t{color:var(--ci-t)}
+.sec.ci .t{font-weight:600}
+.sec.rel{background:var(--warn-bg);border-color:var(--warn-line)}
+.sec.rel h3,.sec.rel .t{color:var(--warn-t)}
+.sec.dose{background:var(--dose-bg);border-color:var(--dose-line)}
+.sec.info{padding:10px 14px}
+.sec.info .t{font-size:16px}
+.sec.info .k{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.6px;margin-top:6px}
+.sec.info .k:first-child{margin-top:0}
+.meta{font-size:13px;color:var(--muted);margin:10px 2px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 auto}
+.calc .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.calc .crow{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
+.calc .crow:first-of-type{border-top:none}
+.calc .l{font-weight:700}
+.calc .res{font-size:22px;font-weight:800;margin-top:2px}
+.calc .note{font-size:13px;color:var(--muted)}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+.back{margin-bottom:6px}
+dialog{border:none;border-radius:16px;padding:16px;background:var(--bg);color:var(--text);width:min(680px,95vw);max-height:92vh}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+textarea{min-height:84px;resize:vertical}
+.hide{display:none!important}
+.foot{font-size:12px;color:var(--muted);text-align:center;margin:24px 8px 12px}
+.pkrow{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:8px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1 style="flex:1">RTW<span>·</span>Nachschlag</h1>
+    <button class="small" id="btnMenu" aria-label="Menü">⋯ Daten</button>
+  </div>
+  <input id="q" type="search" placeholder="Medikament, Indikation, Handelsname …" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+  <div class="chips" id="chips"></div>
+</header>
+
+<main id="view"></main>
+<div class="foot">Gedächtnisstütze, kein Ersatz für SOP, ärztliche Anweisung oder Fachinformation. Im Zweifel: Notarzt / ÄLRD / Leitstelle.</div>
+
+<dialog id="dlgEdit"></dialog>
+<dialog id="dlgMenu"></dialog>
+
+<script>
+"use strict";
+const KEY="rtw-nachschlag-v1";
+const BASE_GROUPS=["Reanimation","Kardio / Kreislauf","Atemwege","Analgesie / Sedierung","Stoffwechsel / Infusion","Sonstiges"];
+
+/* Keine Startdaten: Daten kommen per Import (Menü „Daten“). */
+const SEED=[];
+
+let DATA=load();
+let filter="Alle",query="";
+
+function load(){
+  try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(Array.isArray(d))return d}}catch(e){}
+  return JSON.parse(JSON.stringify(SEED));
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DATA))}catch(e){alert("Speichern nicht möglich (Browser blockiert Speicher). Bitte Daten exportieren.")}}
+function groups(){
+  const extra=[...new Set(DATA.map(d=>d.group).filter(g=>g&&!BASE_GROUPS.includes(g)))];
+  return BASE_GROUPS.concat(extra);
+}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ß/g,"ss");
+const pks=d=>Array.isArray(d.perKg)?d.perKg:(d.perKg?[d.perKg]:[]);
+
+/* Textformat: "## " Zwischenüberschrift · "• " Spiegelstrich · "→ " eingerückte Folgezeile · sonst Fließtext */
+function fmt(txt){
+  const lines=String(txt||"").split("\n").map(l=>l.trim()).filter(Boolean);
+  let h="",inUl=false;
+  const close=()=>{if(inUl){h+="</ul>";inUl=false}};
+  for(const l of lines){
+    if(l.startsWith("• ")){if(!inUl){h+="<ul>";inUl=true}h+=`<li>${esc(l.slice(2))}</li>`;continue}
+    close();
+    if(l.startsWith("## "))h+=`<div class="sub">${esc(l.slice(3))}</div>`;
+    else if(l.startsWith("→ "))h+=`<div class="arr">${esc(l)}</div>`;
+    else h+=`<p>${esc(l)}</p>`;
+  }
+  close();return h;
+}
+function plain(txt,n){
+  const s=String(txt||"").split("\n").map(l=>l.replace(/^(## |• |→ )/,"").trim()).filter(Boolean).join(" · ");
+  return s.length>n?s.slice(0,n)+"…":s;
+}
+
+function matches(d){
+  if(filter!=="Alle"&&d.group!==filter)return false;
+  if(!query)return true;
+  const hay=norm([d.name,d.substance,d.brands,d.drugClass,d.indication,d.group].join(" "));
+  return norm(query).split(/\s+/).every(t=>hay.includes(t));
+}
+function badge(d){return d.verified?'<span class="badge b-ok">geprüft</span>':'<span class="badge b-warn">UNGEPRÜFT</span>'}
+
+function renderChips(){
+  const all=["Alle",...groups()];
+  $("#chips").innerHTML=all.map(g=>`<button class="chip ${g===filter?"on":""}" data-g="${esc(g)}">${esc(g)}</button>`).join("");
+}
+function renderList(){
+  const list=DATA.filter(matches).sort((a,b)=>a.name.localeCompare(b.name,"de"));
+  const unv=DATA.filter(d=>!d.verified).length;
+  let h="";
+  if(!DATA.length)h=`<div class="banner"><b>Noch keine Daten.</b> Tippe oben rechts auf „Daten“ und dann auf „Importieren“, um die JSON-Datei zu laden.</div>`;
+  else if(unv)h+=`<div class="banner"><b>${unv} von ${DATA.length} Einträgen sind noch nicht von dir geprüft.</b> Gleiche sie mit der Originalquelle ab und tippe im Eintrag auf „Als geprüft markieren“.</div>`;
+  h+=list.length?list.map(d=>`<button class="item" data-id="${esc(d.id)}"><div><div class="n">${esc(d.name)}</div><div class="s">${esc(d.group)} · ${esc(plain(d.indication,80))}</div></div>${badge(d)}</button>`).join(""):(DATA.length?'<div class="empty">Nichts gefunden.</div>':"");
+  $("#view").innerHTML=h;
+}
+function sec(title,txt,cls){
+  if(!txt||!String(txt).trim())return"";
+  return `<div class="sec ${cls||""}"><h3>${esc(title)}</h3><div class="t">${fmt(txt)}</div></div>`;
+}
+function infoBlock(d){
+  const rows=[["Wirkstoff",d.substance],["Konzentration",d.conc],["Arzneimittelgruppe",d.drugClass]].filter(r=>r[1]);
+  if(!rows.length)return"";
+  return `<div class="sec info"><div class="t">${rows.map(r=>`<div class="k">${r[0]}</div><div>${esc(r[1])}</div>`).join("")}</div></div>`;
+}
+const r3=v=>(Math.round(v*1000)/1000).toString().replace(".",",");
+
+function renderDetail(id){
+  const d=DATA.find(x=>x.id===id);if(!d)return renderList();
+  let h=`<button class="back" data-act="back">← Zurück zur Liste</button>
+  <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><h2 style="margin:6px 0">${esc(d.name)}</h2>${badge(d)}</div>
+  <div class="meta">${esc(d.group)}${d.brands?" · "+esc(d.brands):""}${d.route?" · "+esc(d.route):""}</div>`;
+  if(!d.verified)h+=`<div class="banner"><b>Noch nicht von dir geprüft.</b> Nicht als alleinige Grundlage verwenden. Mit der Quelle abgleichen.</div>`;
+  h+=infoBlock(d)+sec("Indikationen",d.indication)
+   +sec("Keine Anwendung, wenn",d.ci,"ci")
+   +sec("Anwendung nur nach Nutzen-/Risiko-Abwägung, wenn",d.ciRel,"rel")
+   +sec("Altersbegrenzung",d.ageLimit,"rel")
+   +sec("Durchführung / Dosierung",d.dose,"dose")
+   +sec("Dosierung Erwachsene",d.adult,"dose")+sec("Dosierung Kinder",d.child,"dose");
+  const P=pks(d);
+  const unit0=P.length?P[0].unit:"";
+  if(P.length){
+    const concOk=unit0!=="ml";
+    h+=`<div class="sec calc"><h3>Gewichtsrechner</h3>
+      <div class="grid"><div><label for="kg">Gewicht (kg)</label><input id="kg" type="number" inputmode="decimal" min="0" step="0.1"></div>
+      ${concOk?`<div><label for="conc">Konzentration (${esc(unit0)}/ml), optional</label><input id="conc" type="number" inputmode="decimal" min="0" step="any"></div>`:"<div></div>"}</div>
+      ${P.map((p,i)=>`<div class="crow"><div class="l">${esc(p.label||"Dosis")}</div><div class="res" id="cr${i}">–</div>
+        <div class="note">${p.dose} ${esc(p.unit)}/kg${p.min?`, min. ${p.min}`:""}${p.max?`, max. ${p.max}`:""} ${esc(p.unit)}${p.hint?" · "+esc(p.hint):""}</div></div>`).join("")}
+      <div class="note" style="margin-top:8px">Ergebnis immer plausibilisieren (Vier-Augen-Prinzip).</div></div>`;
+  }
+  h+=sec("Unerwünschte Arzneimittelwirkungen (UAW) / Risiken",d.uaw)
+   +sec("Überdosierung / Gegenmaßnahmen",d.overdose,"dose")
+   +sec("Besonderheiten / Hinweise",d.notes);
+  h+=`<div class="meta">Quelle: ${esc(d.source||"–")}${d.updated?" · Stand: "+esc(d.updated):""}</div>
+  <div class="row">
+    ${(!d.verified&&d.source)?`<button class="primary" data-act="verify" data-id="${esc(d.id)}">✔ Als geprüft markieren</button>`:""}
+    <button data-act="edit" data-id="${esc(d.id)}">Bearbeiten</button>
+  </div>`;
+  $("#view").innerHTML=h;
+  window.scrollTo(0,0);
+  if(P.length){
+    const upd=()=>{
+      const kg=parseFloat(($("#kg").value||"").replace(",","."));
+      const concEl=$("#conc");const conc=concEl?parseFloat((concEl.value||"").replace(",",".")):NaN;
+      P.forEach((p,i)=>{
+        const out=$("#cr"+i);
+        if(!(kg>0)){out.textContent="–";return}
+        if(kg>150){out.textContent="Gewicht unplausibel";return}
+        let dose=kg*p.dose,note="";
+        if(p.min&&dose<p.min){dose=p.min;note=" (Minimum)"}
+        if(p.max&&dose>p.max){dose=p.max;note=" (Maximum)"}
+        let t=`${r3(dose)} ${p.unit}${note}`;
+        if(conc>0&&p.unit===unit0&&unit0!=="ml")t+=` = ${r3(dose/conc)} ml`;
+        out.textContent=t;
+      });
+    };
+    $("#kg").addEventListener("input",upd);if($("#conc"))$("#conc").addEventListener("input",upd);
+  }
+}
+
+/* ---- Edit ---- */
+function fld(id,label,val,rows){
+  return `<label for="f_${id}">${label}</label>`+(rows?`<textarea id="f_${id}" rows="${rows}">${esc(val)}</textarea>`:`<input id="f_${id}" value="${esc(val)}">`);
+}
+function pkRowHtml(p){
+  p=p||{};
+  return `<div class="pkrow"><div class="g2">
+    <div><label>Dosis pro kg</label><input class="pk_dose" value="${esc(p.dose||"")}"></div>
+    <div><label>Einheit (mg, µg, g, ml)</label><input class="pk_unit" value="${esc(p.unit||"mg")}"></div>
+    <div><label>Minimaldosis (gesamt)</label><input class="pk_min" value="${esc(p.min||"")}"></div>
+    <div><label>Maximaldosis (gesamt)</label><input class="pk_max" value="${esc(p.max||"")}"></div></div>
+    <label>Bezeichnung (z. B. „Kind Krampfanfall“)</label><input class="pk_label" value="${esc(p.label||"")}">
+    <label>Hinweis (optional)</label><input class="pk_hint" value="${esc(p.hint||"")}">
+    <button type="button" class="small pk_del" style="margin-top:8px;color:var(--ci-t)">Rechner entfernen</button></div>`;
+}
+function openEdit(id){
+  const d=id?DATA.find(x=>x.id===id):{id:"",name:"",group:BASE_GROUPS[0],substance:"",conc:"",drugClass:"",brands:"",indication:"",ci:"",ciRel:"",ageLimit:"",dose:"",uaw:"",overdose:"",notes:"",source:"",verified:false,updated:""};
+  const dlg=$("#dlgEdit");
+  const gs=groups();
+  dlg.innerHTML=`<h2 style="margin-top:0">${id?"Eintrag bearbeiten":"Neuer Eintrag"}</h2>
+  <div class="meta" style="margin-top:0">Format: <b>•</b> + Leerzeichen = Spiegelstrich, <b>##</b> + Leerzeichen = Zwischenüberschrift, <b>→</b> + Leerzeichen = eingerückte Zeile. Eine Zeile pro Punkt.</div>
+  ${fld("name","Name",d.name)}
+  <label for="f_group">Gruppe</label><select id="f_group">${gs.map(g=>`<option ${g===d.group?"selected":""}>${esc(g)}</option>`).join("")}</select>
+  ${fld("substance","Wirkstoff",d.substance||"")}${fld("conc","Konzentration",d.conc||"")}${fld("drugClass","Arzneimittelgruppe",d.drugClass||"")}${fld("brands","Handelsnamen",d.brands||"")}
+  ${fld("indication","Indikationen",d.indication,3)}${fld("ci","Keine Anwendung, wenn",d.ci,4)}${fld("ciRel","Nutzen-/Risiko-Abwägung, wenn",d.ciRel||"",3)}${fld("ageLimit","Altersbegrenzung",d.ageLimit||"",2)}
+  ${fld("dose","Durchführung / Dosierung",d.dose||"",6)}
+  ${(d.adult||d.child)?fld("adult","Dosierung Erwachsene (alt)",d.adult||"",3)+fld("child","Dosierung Kinder (alt)",d.child||"",3):""}
+  ${fld("uaw","Unerwünschte Wirkungen (UAW)",d.uaw||"",4)}${fld("overdose","Überdosierung / Gegenmaßnahmen",d.overdose||"",3)}${fld("notes","Besonderheiten / Hinweise",d.notes||"",3)}
+  <div class="sec" style="margin-top:14px"><h3>Kinder-Dosisrechner (optional)</h3>
+    <div id="pkRows">${pks(d).map(pkRowHtml).join("")}</div>
+    <button type="button" class="small" id="pkAdd" style="margin-top:8px">+ Rechner hinzufügen</button></div>
+  ${fld("source","Quelle (z. B. SOP-Name, Version, Seite)",d.source)}${fld("updated","Stand (z. B. 04/2025)",d.updated)}
+  <label style="display:flex;gap:10px;align-items:center;font-size:16px;color:var(--text)"><input type="checkbox" id="f_verified" style="width:24px;height:24px" ${d.verified?"checked":""}> Von mir gegen die Quelle geprüft</label>
+  <div class="row" style="margin-top:14px">
+    <button class="primary" id="saveBtn">Speichern</button><button id="cancelBtn">Abbrechen</button>
+    ${id?'<button id="delBtn" style="color:var(--ci-t)">Löschen</button>':""}
+  </div>`;
+  dlg.showModal();
+  const bindDel=()=>dlg.querySelectorAll(".pk_del").forEach(b=>b.onclick=()=>b.closest(".pkrow").remove());
+  bindDel();
+  $("#pkAdd").onclick=()=>{$("#pkRows").insertAdjacentHTML("beforeend",pkRowHtml());bindDel()};
+  $("#cancelBtn").onclick=()=>dlg.close();
+  if(id)$("#delBtn").onclick=()=>{if(confirm("Eintrag wirklich löschen?")){DATA=DATA.filter(x=>x.id!==id);save();dlg.close();renderChips();renderList()}};
+  $("#saveBtn").onclick=()=>{
+    const g=k=>{const e=$("#f_"+k);return e?e.value.trim():""};
+    if(!g("name")){alert("Name fehlt.");return}
+    const verified=$("#f_verified").checked;
+    if(verified&&!g("source")){alert("„Geprüft“ nur mit Quellenangabe.");return}
+    const num=v=>{const x=parseFloat(String(v).replace(",","."));return x>0?x:null};
+    const perKg=[];
+    for(const row of dlg.querySelectorAll(".pkrow")){
+      const v=c=>row.querySelector(c).value.trim();
+      if(!v(".pk_dose")&&!v(".pk_label"))continue;
+      const dose=num(v(".pk_dose"));
+      if(!dose){alert("Dosis pro kg muss eine Zahl größer 0 sein.");return}
+      if(!v(".pk_unit")){alert("Einheit für den Rechner fehlt.");return}
+      if(v(".pk_min")&&!num(v(".pk_min"))||v(".pk_max")&&!num(v(".pk_max"))){alert("Min./Max. müssen Zahlen größer 0 sein (oder leer).");return}
+      if(num(v(".pk_min"))&&num(v(".pk_max"))&&num(v(".pk_min"))>num(v(".pk_max"))){alert("Minimaldosis ist größer als Maximaldosis.");return}
+      const p={dose,unit:v(".pk_unit"),label:v(".pk_label")};
+      if(num(v(".pk_min")))p.min=num(v(".pk_min"));
+      if(num(v(".pk_max")))p.max=num(v(".pk_max"));
+      if(v(".pk_hint"))p.hint=v(".pk_hint");
+      perKg.push(p);
+    }
+    const nd=Object.assign({},d,{perKg:perKg.length?perKg:undefined,name:g("name"),group:$("#f_group").value,substance:g("substance"),conc:g("conc"),drugClass:g("drugClass"),brands:g("brands"),indication:g("indication"),ci:g("ci"),ciRel:g("ciRel"),ageLimit:g("ageLimit"),dose:g("dose"),uaw:g("uaw"),overdose:g("overdose"),notes:g("notes"),source:g("source"),updated:g("updated"),verified});
+    if($("#f_adult")){nd.adult=g("adult");nd.child=g("child")}
+    if(id){DATA=DATA.map(x=>x.id===id?nd:x)}
+    else{nd.id="u"+Date.now();DATA.push(nd)}
+    save();dlg.close();renderChips();id?renderDetail(nd.id):renderList();
+  };
+}
+
+/* ---- Daten-Menü ---- */
+function openMenu(){
+  const dlg=$("#dlgMenu");
+  dlg.innerHTML=`<h2 style="margin-top:0">Daten</h2>
+  <div class="row" style="flex-direction:column">
+    <button class="primary" id="mImp">Importieren (JSON-Datei)</button>
+    <button id="mNew">+ Neuer Eintrag</button>
+    <button id="mExp">Exportieren (JSON-Datei)</button>
+    <button id="mReset" style="color:var(--ci-t)">Alle Daten löschen</button>
+    <button id="mClose">Schließen</button>
+  </div>
+  <input type="file" id="file" accept="application/json,.json,text/plain" class="hide">
+  <p class="meta">Der Import ersetzt alle vorhandenen Einträge. Exportiere vorher, wenn du eigene Änderungen behalten willst.</p>`;
+  dlg.showModal();
+  $("#mClose").onclick=()=>dlg.close();
+  $("#mNew").onclick=()=>{dlg.close();openEdit(null)};
+  $("#mExp").onclick=()=>{
+    const b=new Blob([JSON.stringify(DATA,null,2)],{type:"application/json"});
+    const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="rtw-nachschlag-daten.json";a.click();
+  };
+  $("#mImp").onclick=()=>$("#file").click();
+  $("#file").onchange=e=>{
+    const f=e.target.files[0];if(!f)return;
+    f.text().then(t=>{
+      const d=JSON.parse(t);
+      if(!Array.isArray(d)||!d.every(x=>x&&typeof x.name==="string"&&typeof x.id==="string"))throw 0;
+      if(!confirm(`${d.length} Einträge importieren? Bestehende Daten werden ersetzt.`))return;
+      DATA=d.map(x=>Object.assign({group:BASE_GROUPS[0],verified:false},x));
+      save();dlg.close();filter="Alle";renderChips();renderList();
+    }).catch(()=>alert("Datei ungültig."));
+  };
+  $("#mReset").onclick=()=>{if(confirm("Wirklich ALLE Einträge löschen?")){DATA=[];save();dlg.close();filter="Alle";renderChips();renderList()}};
+}
+
+/* ---- Events ---- */
+$("#q").addEventListener("input",e=>{query=e.target.value;renderList()});
+$("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;filter=b.dataset.g;renderChips();renderList()});
+$("#view").addEventListener("click",e=>{
+  const it=e.target.closest(".item");if(it)return renderDetail(it.dataset.id);
+  const a=e.target.closest("[data-act]");if(!a)return;
+  if(a.dataset.act==="back")renderList();
+  if(a.dataset.act==="edit")openEdit(a.dataset.id);
+  if(a.dataset.act==="verify"){
+    const d=DATA.find(x=>x.id===a.dataset.id);
+    if(d&&confirm(`„${d.name}“ wirklich als von dir geprüft markieren? Nur nach Abgleich mit der Quelle.`)){d.verified=true;save();renderDetail(d.id)}
+  }
+});
+$("#btnMenu").addEventListener("click",openMenu);
+renderChips();renderList();
+if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+</script>
+</body>
+</html>
